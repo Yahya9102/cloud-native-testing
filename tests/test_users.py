@@ -1,4 +1,4 @@
-import unittest
+import pytest
 from src.users import add_user, delete_user
 
 # ADD
@@ -10,39 +10,36 @@ from src.users import add_user, delete_user
 #4-Testa att ta bort en user
 #5-Ta bort en användare som INTE finns
 
-
-class TestUsers(unittest.TestCase):
-    def setUp(self):
-        self.users = []
-
-    def test_add_new_user(self):
-        ok = add_user(self.users, "Yahya")
-        self.assertTrue(ok)
-        self.assertIn("Yahya", self.users)
+@pytest.fixture
+def users_list():
+    return []
 
 
-    def test_add_empty_user(self):
-        ok = add_user(self.users, "  ")
-        self.assertFalse(ok)
-        self.assertEqual(len(self.users), 0)
+def test_add_new_user(users_list):
+    ok = add_user(users_list, "Yahya")
+    assert ok is True
+    assert "Yahya" in users_list
 
 
-    def test_add_user_reject_duplicate(self):
-        add_user(self.users,"Yahya")
-        ok = add_user(self.users, "Yahya")    
-
-        self.assertFalse(ok)
-        self.assertEqual(self.users.count("Yahya"), 1)
+def test_add_empty_user(users_list):
+    ok = add_user(users_list, "  ")
+    assert ok is False
+    assert len(users_list) == 0    
 
 
-    def test_delete_user(self):
-        add_user(self.users, "Rasmus")
-        ok = delete_user(self.users, "Rasmus")
-        
-        self.assertTrue(ok)
-        self.assertNotIn("Rasmus", self.users)
+def test_add_duplicate_user(users_list):
+    add_user(users_list, "Martin")
+    ok = add_user(users_list, "Martin")
+    assert ok is False
+    assert users_list.count("Martin") == 1
 
 
-    def test_delete_missing_user(self):
-        ok = delete_user(self.users, "Nobody")
-        self.assertFalse(ok)
+def test_delete_user(users_list):
+    add_user(users_list, "Robert")
+    ok = delete_user(users_list, "Robert")
+    assert ok is True
+    assert "Robert" not in users_list    
+
+def test_delete_missing_user(users_list):
+    ok = delete_user(users_list, "Nobody")
+    assert ok is False
